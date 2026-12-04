@@ -1,29 +1,56 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame, useVideoConfig, random} from 'remotion';
+import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Props, Ctx, isColor} from './common';
+import {Particles, Waves, Network} from './tpl1';
+import {Chart, Icon} from './tpl2';
+import {Text, Wipe, Rings} from './tpl3';
+import {Bokeh, LightLeak, Grid, Confetti} from './tpl4';
 
-type Props = {primaryColor: string; secondaryColor: string; style?: string; headline?: string; durationInSeconds?: number};
+const TEMPLATES: Record<string, React.FC<Ctx>> = {
+  particles: Particles,
+  waves: Waves,
+  network: Network,
+  chart: Chart,
+  icon: Icon,
+  text: Text,
+  wipe: Wipe,
+  rings: Rings,
+  bokeh: Bokeh,
+  lightleak: LightLeak,
+  grid: Grid,
+  confetti: Confetti,
+};
 
-export const StockLoop: React.FC<Props> = ({primaryColor, secondaryColor}) => {
+const pickTemplate = (v?: string) => {
+  const k = String(v || '').toLowerCase().replace(/[^a-z]/g, '');
+  return TEMPLATES[k] ? k : '';
+};
+
+export const StockLoop: React.FC<Props> = (props) => {
   const frame = useCurrentFrame();
   const {durationInFrames, width, height} = useVideoConfig();
-  const t = (frame / durationInFrames) * Math.PI * 2; // seamless loop
-  const angle = 135 + Math.sin(t) * 45;
-  const dots = new Array(60).fill(0).map((_, i) => {
-    const x0 = random('x' + i) * width;
-    const y0 = random('y' + i) * height;
-    const r = 2 + random('r' + i) * 6;
-    const p = random('p' + i) * Math.PI * 2;
-    const x = x0 + Math.cos(t + p) * 40;
-    const y = y0 + Math.sin(t + p) * 40;
-    const o = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 2 + p));
-    return (
-      <div key={i} style={{position: 'absolute', left: x, top: y, width: r * 2, height: r * 2, borderRadius: '50%',
-        background: primaryColor, opacity: o, boxShadow: `0 0 ${r * 4}px ${primaryColor}`}} />
-    );
-  });
+  const p = frame / durationInFrames;
+  const c1 = isColor(props.primaryColor) ? String(props.primaryColor) : '#1E90FF';
+  const c2 = isColor(props.secondaryColor) ? String(props.secondaryColor) : '#0B0F1A';
+  const c3 = isColor(props.accentColor) ? String(props.accentColor) : '#FFFFFF';
+  const key = pickTemplate(props.template) || pickTemplate(props.style) || 'particles';
+  const Comp = TEMPLATES[key];
+  const ctx: Ctx = {
+    p,
+    t: p * Math.PI * 2,
+    w: width,
+    h: height,
+    s: width / 1920,
+    c1,
+    c2,
+    c3,
+    headline: String(props.headline || '').trim(),
+    icon: String(props.icon || '').toLowerCase().trim(),
+    seed: String(props.seed || c1 + c2 + (props.headline || '')),
+  };
   return (
-    <AbsoluteFill style={{background: `linear-gradient(${angle}deg, ${secondaryColor}, ${primaryColor}55, ${secondaryColor})`}}>
-      {dots}
+    <AbsoluteFill style={{backgroundColor: c2, overflow: 'hidden'}}>
+      <Comp {...ctx} />
     </AbsoluteFill>
   );
 };
