@@ -30,25 +30,29 @@ jobs:
         env:
           JOBS: ${{ inputs.jobs }}
         run: |
-          mkdir -p out
+          mkdir -p out preview
           printf '%s' "$JOBS" > jobs.json
           count=$(jq length jobs.json)
           for i in $(seq 0 $((count-1))); do
             comp=$(jq -r ".[$i].compositionId" jobs.json)
             file=$(jq -r ".[$i].fileName" jobs.json)
+            br=$(jq -r ".[$i].videoBitrate // \"45M\"" jobs.json)
             jq ".[$i].inputProps" jobs.json > props.json
-            npx remotion render "$comp" "out/$file" --props=props.json --codec=h264 --crf=18 || echo "FAILED $file"
+            npx remotion render "$comp" "out/$file" --props=props.json --codec=h264 --video-bitrate="$br" --width=3840 --height=2160 --pixel-format=yuv420p || echo "FAILED $file"
+            if [ -f "out/$file" ]; then
+              ffmpeg -y -i "out/$file" -vf scale=1280:-2 -c:v libx264 -b:v 3M -pix_fmt yuv420p -an -movflags +faststart "preview/preview-$file"
+            fi
           done
-          ls -la out
+          ls -la out preview
       - name: Publish videos as release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="render-${{ github.run_id }}"
           if ls out/*.mp4 >/dev/null 2>&1; then
-            gh release create "$TAG" out/*.mp4 --title "$TAG" --notes "Rendered by n8n"
+            gh release create "$TAG" out/*.mp4 preview/*.mp4 --title "$TAG" --notes "Rendered by n8n"
             BASE="https://github.com/${{ github.repository }}/releases/download/$TAG"
-            jq -n --arg base "$BASE" '{status:"success", videos: [$ARGS.positional[] | {fileName: ., url: ($base + "/" + .)}]}' --args $(cd out && ls *.mp4) > result.json
+            jq -n --arg base "$BASE" '{status:"success", videos: [$ARGS.positional[] | {fileName: ., url: ($base + "/" + .), previewUrl: ($base + "/preview-" + .)}]}' --args $(cd out && ls *.mp4) > result.json
           else
             echo '{"status":"failed","error":"No video rendered"}' > result.json
           fi
@@ -59,4 +63,3 @@ jobs:
         run: |
           [ -f result.json ] || echo '{"status":"failed","error":"GitHub Action failed before publishing, check the Actions logs"}' > result.json
           curl -sS -X POST -H "Content-Type: application/json" --data @result.json "$RESUME_URL"
-          
