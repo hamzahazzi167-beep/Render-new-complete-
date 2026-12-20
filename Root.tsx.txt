@@ -10,7 +10,7 @@ export const RemotionRoot: React.FC = () => (
     height={1080}
     fps={30}
     durationInFrames={450}
-    defaultProps={{headline: '', primaryColor: '#1E90FF', secondaryColor: '#0B0F1A', style: 'particles', durationInSeconds: 15}}
+    defaultProps={{template: 'particles', icon: '', headline: '', primaryColor: '#1E90FF', secondaryColor: '#0B0F1A', accentColor: '#FFFFFF', style: 'particles', durationInSeconds: 15}}
     calculateMetadata={({props}: any) => ({
       durationInFrames: Math.round(Math.min(20, Math.max(5, Number(props.durationInSeconds) || 15)) * 30),
     })}
