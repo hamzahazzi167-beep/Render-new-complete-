@@ -216,15 +216,7 @@ export const StockLoop: React.FC<Props> = (props) => {
   }
   return <AbsoluteFill style={{background:bg}}>{body}</AbsoluteFill>;
 };
-{        
-          const x = (i % cols) * gx + gx / 2;
-          const y = Math.floor(i / cols) * gx + gx / 2;
-          const d = Math.abs(x + y * 0.6 - sweep) / (unit * 20);
-          const glow = Math.max(0, 1 - d);
-          return <circle key={i} cx={x} cy={y} r={unit * (0.25 + glow * 0.5)} fill={glow > 0.2 ? a : p} opacity={0.25 + glow * 0.75} />;
-        })}
-      </>,
-    );
+
   } else {
     body = svg(
       <>
