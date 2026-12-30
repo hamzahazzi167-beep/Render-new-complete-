@@ -39,7 +39,17 @@ jobs:
             file=$(jq -r ".[$i].fileName" jobs.json)
             br=$(jq -r ".[$i].videoBitrate // \"45M\"" jobs.json)
             jq ".[$i].inputProps" jobs.json > props.json
-            npx remotion render "$comp" "out/$file" --props=props.json --codec=h264 --video-bitrate="$br" --width=3840 --height=2160 --pixel-format=yuv420p || echo "FAILED $file"
+            npx remotion render "$comp" "out/$file" \
+
+          --props=props.json \
+          --codec=h264 \
+          --video-bitrate="$br" \
+          --width=3840 \
+          --height=2160 \
+          --pixel-format=yuv420p \
+          --gl=angle \
+          --concurrency=1 \
+          || echo "FAILED $file"
             if [ -f "out/$file" ]; then
               ffmpeg -y -i "out/$file" -vf scale=1280:-2 -c:v libx264 -b:v 3M -pix_fmt yuv420p -an -movflags +faststart "preview/preview-$file" || echo "PREVIEW FAILED $file"
             fi
