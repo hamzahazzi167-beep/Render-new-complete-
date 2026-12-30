@@ -216,7 +216,7 @@ export const StockLoop: React.FC<Props> = (props) => {
   }
   return <AbsoluteFill style={{background:bg}}>{body}</AbsoluteFill>;
 };
-> {
+{        
           const x = (i % cols) * gx + gx / 2;
           const y = Math.floor(i / cols) * gx + gx / 2;
           const d = Math.abs(x + y * 0.6 - sweep) / (unit * 20);
