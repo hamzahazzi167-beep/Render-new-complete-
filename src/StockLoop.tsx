@@ -20,37 +20,64 @@ type Props = {
   variant?: number;
 };
 
+const TAU = Math.PI * 2;
+
+const TEMPLATES = [
+  'particles', 'waves', 'network', 'chart',
+  'icon', 'text', 'wipe', 'rings',
+  'bokeh', 'lightleak', 'grid', 'confetti',
+  'ribbons', 'topography', 'circuit', 'datastream',
+  'halftone', 'glass', 'portal', 'progress',
+  'equalizer', 'geometric', 'mesh', 'hud',
+];
+
 const ICONS: Record<string, string> = {
   shield: 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z',
   lock: 'M6 10V8a6 6 0 0 1 12 0v2h1v12H5V10zm2 0h8V8a4 4 0 0 0-8 0z',
-  check: 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z',
-  calendar: 'M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 10h14v10H5z',
-  coin: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-1.2c-1.3-.2-2.2-.9-2.4-2h2c.1.5.6.8 1.4.8s1.3-.3 1.3-.8-.4-.7-1.6-1c-1.8-.4-2.8-1-2.8-2.4 0-1 .8-1.8 2.1-2V7h2v1.2c1.2.2 2 .9 2.2 1.9h-2c-.1-.4-.5-.7-1.2-.7s-1.2.3-1.2.8c0 .5.4.7 1.6 1 1.8.4 2.8 1 2.8 2.4 0 1.1-.8 1.8-2 2.1z',
-  leaf: 'M17 8C8 10 5.9 16.9 3.8 21l1.9.9C6.7 19.9 7.6 18.2 9 17c3 1 8 0 10-4s1-9 1-9-4 2-3 4z',
-  bolt: 'M7 2v11h3v9l7-12h-4l4-8z',
-  cloud: 'M19.4 10A7.5 7.5 0 0 0 5 8.5 5.5 5.5 0 0 0 6 19.5h13a4.7 4.7 0 0 0 .4-9.5z',
-  gear: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 5v-2l-2.2-.7a7 7 0 0 0-.7-1.7l1-2-1.4-1.4-2 1a7 7 0 0 0-1.7-.7L13 2h-2l-.7 2.5a7 7 0 0 0-1.7.7l-2-1-1.4 1.4 1 2a7 7 0 0 0-.7 1.7L3 11v2l2.5.7c.2.6.4 1.2.7 1.7l-1 2 1.4 1.4 2-1c.5.3 1.1.5 1.7.7L11 22h2l.7-2.5c.6-.2 1.2-.4 1.7-.7l2 1 1.4-1.4-1-2c.3-.5.5-1.1.7-1.7z',
-  star: 'M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z',
-  file: 'M6 2h8l6 6v14H6zm7 1.5V9h5.5z',
-  medical: 'M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z',
-  chart: 'M4 20V10h3v10zm6 0V4h3v16zm6 0v-7h3v7z',
-  globe: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1.4 1.7 2.3 3.7 2.5 6h-5C9.7 7.7 10.6 5.7 12 4zM4.3 10h3.2c0 1.3 0 2.7 0 4H4.3a8 8 0 0 1 0-4zm5.2 6h5c-.3 2.3-1.1 4.3-2.5 6-1.4-1.7-2.2-3.7-2.5-6z',
-  heart: 'M12 21s-8-5.4-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.6-8 11-8 11z',
-  gift: 'M3 8h18v4H3zm1 5h7v9H4zm9 0h7v9h-7zM11 8h2v14h-2zM12 8C9 8 7 4 9.5 3.5S12 8 12 8zm0 0c3 0 5-4 2.5-4.5S12 8 12 8z',
-  battery: 'M16 4h-2V2h-4v2H8a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zm-1 9h-6V6h6z',
-  user: 'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z',
+  check: 'M9 16 4 12l-1 2 6 6L22 7l-2-2z',
+  calendar: 'M3 5h18v17H3zm2 5v10h14V10zM7 2h2v6H7zm8 0h2v6h-2z',
+  coin: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 4v2c2 0 3 1 3 3h-2c0-1-1-1-2-1s-2 0-2 1 1 1 3 2c2 0 3 1 3 3s-2 3-3 3v2h-2v-2c-2 0-4-2-4-4h2c0 2 1 2 3 2s2-1 2-2-1-1-3-2c-2 0-3-1-3-3s2-3 3-3V6z',
+  leaf: 'M20 3C8 3 3 10 5 17c5 6 15-1 15-14z',
+  bolt: 'M13 1 4 14h7l-1 9 10-14h-7z',
+  cloud: 'M6 19a5 5 0 0 1-1-10 8 8 0 0 1 15 1 5 5 0 0 1-1 9z',
+  gear: 'M9 2h6l1 4 4 1 2 5-3 3 1 4-5 3-3-3-4 2-5-4 2-4-3-3 2-5 4-1zm3 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  star: 'M12 2 15 9l7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z',
+  file: 'M5 2h9l6 6v14H5zm9 2v6h5z',
+  medical: 'M9 2h6v7h7v6h-7v7H9v-7H2V9h7z',
+  chart: 'M3 21V12h4v9zm7 0V7h4v14zm7 0V2h4v19z',
+  globe: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 2c-3 4-3 12 0 16h2c3-4 3-12 0-16z',
+  heart: 'M12 22C8 18 2 14 2 8c0-6 7-8 10-2 3-6 10-4 10 2 0 6-6 10-10 14z',
+  gift: 'M2 8h20v5H2zm2 6h16v8H4zm7-6C2 8 6-1 11 4l1 2c2-7 11-2 5 2z',
+  battery: 'M8 2h8v3h3v17H5V5h3zm1 7v9h6V9z',
+  user: 'M12 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM3 22v-3c0-8 18-8 18 0v3z',
 };
 
-const TEMPLATES = [
-  'particles', 'waves', 'network', 'chart', 'icon', 'text',
-  'wipe', 'rings', 'bokeh', 'lightleak', 'grid', 'confetti',
-  'ribbons', 'topography', 'circuit', 'datastream', 'halftone',
-  'glass', 'portal', 'progress', 'equalizer', 'geometric', 'mesh', 'hud',
-];
+const ALIASES: Record<string, string> = {
+  orbit: 'rings',
+  bars: 'chart',
+  dots: 'particles',
+  light: 'lightleak',
+  typography: 'text',
+  cybersecurity: 'icon',
+  security: 'icon',
+  finance: 'chart',
+  financial: 'chart',
+  technology: 'network',
+  medical: 'icon',
+  digital: 'datastream',
+  futuristic: 'hud',
+  luxury: 'glass',
+  abstract: 'geometric',
+  nature: 'topography',
+  science: 'mesh',
+  shield: 'icon',
+  lock: 'icon',
+  energy: 'circuit',
+  data: 'datastream',
+  background: 'particles',
+};
 
-const TAU = 2 * Math.PI;
-
-const hash = (s: string) => {
+const hash = (s: string): number => {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
     h = Math.imul(h ^ s.charCodeAt(i), 16777619);
@@ -58,60 +85,138 @@ const hash = (s: string) => {
   return h >>> 0;
 };
 
-const hex = (v: string | undefined, fallback: string) =>
-  v && /^#[0-9a-f]{6}$/i.test(v) ? v : fallback;
+const hex = (
+  value: string | undefined,
+  fallback: string
+): string => {
+  return value && /^#[0-9a-f]{6}$/i.test(value)
+    ? value
+    : fallback;
+};
+
+const rgba = (color: string, alpha: number): string => {
+  const n = parseInt(color.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+};
 
 export const StockLoop: React.FC<Props> = (props) => {
   const frame = useCurrentFrame();
-  const { durationInFrames, width: W, height: H } = useVideoConfig();
+
+  const {
+    durationInFrames,
+    width: W,
+    height: H,
+  } = useVideoConfig();
 
   const p = hex(props.primaryColor, '#38A9FF');
   const s = hex(props.secondaryColor, '#0B0F1A');
   const a = hex(props.accentColor, '#FFFFFF');
 
-  const requested = String(props.template || props.style || '').toLowerCase();
+  const requested = String(
+    props.template || props.style || ''
+  ).trim().toLowerCase().replace(/[\s_-]+/g, '');
 
-  const aliases: Record<string, string> = {
-    orbit: 'rings',
-    bars: 'chart',
-    dots: 'particles',
-    light: 'lightleak',
-    typography: 'text',
+  const headline = String(props.headline || '');
+  const iconName = String(props.icon || '').toLowerCase();
+
+  // Resolve known templates and descriptive names.
+  const resolved = ALIASES[requested] || requested;
+
+  const resolveTemplate = (): string => {
+    if (TEMPLATES.includes(resolved)) return resolved;
+
+    const words = `${requested} ${headline}`.toLowerCase();
+
+    if (/security|shield|lock|privacy/.test(words)) return 'icon';
+    if (/finance|stock|market|growth|money/.test(words)) return 'chart';
+    if (/network|connection|internet|node/.test(words)) return 'network';
+    if (/medical|health|hospital/.test(words)) return 'icon';
+    if (/circuit|chip|processor/.test(words)) return 'circuit';
+    if (/data|stream|digital/.test(words)) return 'datastream';
+    if (/wave|ocean|water/.test(words)) return 'waves';
+    if (/gold|luxury|glass/.test(words)) return 'glass';
+    if (/hologram|interface|futuristic/.test(words)) return 'hud';
+    if (/portal|tunnel/.test(words)) return 'portal';
+    if (/sound|audio|music/.test(words)) return 'equalizer';
+    if (/terrain|nature|map/.test(words)) return 'topography';
+    if (/ribbon|silk/.test(words)) return 'ribbons';
+    if (/light|glow|sun/.test(words)) return 'lightleak';
+    if (/circle|orbit|ring/.test(words)) return 'rings';
+    if (/celebration|confetti/.test(words)) return 'confetti';
+    if (/bokeh|blur/.test(words)) return 'bokeh';
+    if (/geometric|abstract/.test(words)) return 'geometric';
+
+    // Deterministic fallback, rather than always particles.
+    return TEMPLATES[
+      hash(`${requested}|${headline}|${props.sceneId || ''}`) %
+      TEMPLATES.length
+    ];
   };
 
-  const name = aliases[requested] || requested;
-  const tpl = TEMPLATES.includes(name) ? name : 'particles';
+  const tpl = resolveTemplate();
 
-  const id = String(
-    props.sceneId ?? props.seed ?? props.headline ?? requested
+  // Include scene, headline, template and explicit seed.
+  const seed = hash(
+    [
+      props.sceneId ?? '',
+      props.seed ?? '',
+      headline,
+      requested,
+      iconName,
+    ].join('|')
   );
 
-  const seed = hash(id + '|' + tpl + '|' + (props.icon || ''));
-
   const variant = Number.isFinite(props.variant)
-    ? Math.abs(Math.floor(props.variant!)) % 4
-    : seed % 4;
+    ? Math.abs(Math.floor(props.variant!)) % 12
+    : seed % 12;
 
-  const rnd = (i: number, k: number) =>
+  const rnd = (i: number, k: number = 0): number =>
     random(`${seed}:${i}:${k}`);
 
-  const t = TAU * frame / Math.max(1, durationInFrames);
-  const u = Math.sin(t);
-  const v = Math.cos(t);
-
   const m = Math.min(W, H);
-  const cx = W * (0.42 + 0.05 * variant);
-  const cy = H * 0.5;
   const unit = m / 100;
 
-  const bg = `linear-gradient(${120 + variant * 15}deg, ${s}, ${s} 45%, ${p}33 100%)`;
+  const progress = frame / Math.max(1, durationInFrames);
+  const t = TAU * progress;
+
+  const sin = Math.sin;
+  const cos = Math.cos;
+
+  // Integer frequencies preserve the seamless loop.
+  const speed = 1 + (variant % 3);
+  const motion = t * speed;
+
+  const cx = W * (0.38 + 0.24 * rnd(1));
+  const cy = H * (0.40 + 0.20 * rnd(2));
+
+  const angle = 90 + variant * 17;
+
+  const bg = `
+    radial-gradient(
+      ellipse at ${30 + variant * 4}% 35%,
+      ${rgba(p, 0.24)} 0%,
+      transparent 62%
+    ),
+    linear-gradient(
+      ${angle}deg,
+      ${s} 0%,
+      ${s} 38%,
+      ${rgba(p, 0.42)} 100%
+    ),
+    ${s}
+  `;
 
   const svg = (children: React.ReactNode) => (
     <svg
       width={W}
       height={H}
       viewBox={`0 0 ${W} ${H}`}
-      style={{ position: 'absolute', inset: 0 }}
+      xmlns="http://www.w3.org/2000/svg"
+      style={{
+        position: 'absolute',
+        inset: 0,
+        overflow: 'hidden',
+      }}
     >
       {children}
     </svg>
@@ -119,90 +224,144 @@ export const StockLoop: React.FC<Props> = (props) => {
 
   let body: React.ReactNode = null;
 
+  // =========================================
+  // 01. PARTICLES / BOKEH
+  // =========================================
+
   if (tpl === 'particles' || tpl === 'bokeh') {
     const soft = tpl === 'bokeh';
+    const count = soft ? 38 : 90 + variant * 5;
 
     body = svg(
       <>
-        {soft && (
-          <defs>
-            <filter id="stock-soft">
-              <feGaussianBlur stdDeviation={unit * 0.7} />
-            </filter>
-          </defs>
-        )}
+        <defs>
+          <radialGradient id="slGlow">
+            <stop offset="0%" stopColor={a} stopOpacity="0.95" />
+            <stop offset="30%" stopColor={p} stopOpacity="0.6" />
+            <stop offset="100%" stopColor={p} stopOpacity="0" />
+          </radialGradient>
+        </defs>
 
-        {Array.from({ length: soft ? 32 : 85 }, (_, i) => {
+        {Array.from({ length: count }, (_, i) => {
           const phase = rnd(i, 0) * TAU;
-          const x = rnd(i, 1) * W;
-          const y = rnd(i, 2) * H;
-          const r = unit * (soft ? 2 + 5 * rnd(i, 3) : 0.25 + 0.9 * rnd(i, 3));
+          const x = W * rnd(i, 1);
+          const y = H * rnd(i, 2);
+
+          const r = unit * (
+            soft
+              ? 2 + 6 * rnd(i, 3)
+              : 0.2 + 1.1 * rnd(i, 3)
+          );
+
+          const dx = unit * (3 + 5 * rnd(i, 4)) *
+            sin(motion + phase);
+
+          const dy = unit * (4 + 5 * rnd(i, 5)) *
+            cos(t + phase);
 
           return (
             <circle
               key={i}
-              cx={x + unit * 4 * Math.sin(t + phase)}
-              cy={y + unit * 5 * Math.cos(2 * t + phase)}
-              r={r * (1 + 0.18 * Math.sin(t + phase))}
-              fill={i % 4 === 0 ? a : p}
-              opacity={0.25 + 0.25 * (1 + Math.sin(t + phase)) / 2}
-              filter={soft ? 'url(#stock-soft)' : undefined}
+              cx={x + dx}
+              cy={y + dy}
+              r={r * (1 + 0.15 * sin(t + phase))}
+              fill={soft ? 'url(#slGlow)' : i % 4 ? p : a}
+              opacity={0.3 + 0.55 * rnd(i, 6)}
             />
           );
         })}
       </>
     );
-  } else if (tpl === 'waves') {
+  }
+
+  // =========================================
+  // 02. WAVES / MESH / RIBBONS
+  // =========================================
+
+  else if (
+    tpl === 'waves' ||
+    tpl === 'mesh' ||
+    tpl === 'ribbons'
+  ) {
+    const ribbon = tpl === 'ribbons';
+    const mesh = tpl === 'mesh';
+    const count = ribbon ? 10 : mesh ? 24 : 12;
+
     body = svg(
       <>
-        {Array.from({ length: 8 }, (_, i) => {
-          const pts = Array.from({ length: 101 }, (_, j) => {
-            const x = W * j / 100;
-            const y = H * (0.22 + i * 0.085) +
-              m * 0.07 * Math.sin(
-                j / 100 * TAU * (1 + variant * 0.5) + t + i * 0.4
-              );
+        {Array.from({ length: count }, (_, i) => {
+          const phase = rnd(i, 1) * TAU;
+          const baseY = H * (i + 1) / (count + 1);
 
-            return `${j === 0 ? 'M' : 'L'}${x} ${y}`;
-          }).join(' ');
+          const points = Array.from(
+            { length: 121 },
+            (_, j) => {
+              const x = W * j / 120;
+              const wave =
+                sin(
+                  j / 120 * TAU *
+                  (1 + variant * 0.16) +
+                  motion + i * 0.32
+                );
+
+              const y = baseY +
+                m * (ribbon ? 0.13 : 0.07) * wave +
+                m * 0.025 * cos(j * 0.06 + t + phase);
+
+              return `${j ? 'L' : 'M'} ${x} ${y}`;
+            }
+          ).join(' ');
 
           return (
             <path
               key={i}
-              d={pts}
+              d={points}
               fill="none"
-              stroke={i % 3 === 0 ? a : p}
-              strokeWidth={unit * (0.25 + i * 0.07)}
-              opacity={0.35 + i * 0.07}
+              stroke={i % 4 === 0 ? a : p}
+              strokeWidth={
+                m * (ribbon ? 0.025 : mesh ? 0.0018 : 0.004)
+              }
+              strokeLinecap="round"
+              opacity={ribbon ? 0.24 : 0.65}
             />
           );
         })}
       </>
     );
-  } else if (tpl === 'network') {
-    const n = 20 + variant * 3;
+  }
 
-    const pos = Array.from({ length: n }, (_, i) => ({
-      x: W * (0.08 + 0.84 * rnd(i, 1)) + unit * 2 * Math.sin(t + i),
-      y: H * (0.08 + 0.84 * rnd(i, 2)) + unit * 2 * Math.cos(t + i),
-    }));
+  // =========================================
+  // 03. NETWORK
+  // =========================================
+
+  else if (tpl === 'network') {
+    const count = 25 + variant * 2;
+
+    const nodes = Array.from({ length: count }, (_, i) => {
+      const phase = rnd(i, 0) * TAU;
+
+      return {
+        x: W * (0.06 + 0.88 * rnd(i, 1)) +
+          unit * 3 * sin(t + phase),
+        y: H * (0.06 + 0.88 * rnd(i, 2)) +
+          unit * 3 * cos(t + phase),
+      };
+    });
 
     const edges: React.ReactNode[] = [];
 
-    for (let i = 0; i < n; i++) {
-      for (let j = i + 1; j < n; j++) {
-        const q = pos[i];
-        const r = pos[j];
+    for (let i = 0; i < count; i++) {
+      for (let j = i + 1; j < count; j++) {
+        const q = nodes[i];
+        const r = nodes[j];
 
-        const d = Math.hypot(
-          (rnd(i, 1) - rnd(j, 1)) * W,
-          (rnd(i, 2) - rnd(j, 2)) * H
-        );
+        const d = Math.hypot(q.x - r.x, q.y - r.y);
 
-        if (d > m * 0.30) continue;
+        if (d > m * 0.28) continue;
 
-        const k = (1 + (i + j) % 3) * t + rnd(i, j) * TAU;
-        const f = (1 + Math.sin(k)) / 2;
+        const f = (
+          1 + sin(motion + rnd(i, j) * TAU)
+        ) / 2;
 
         edges.push(
           <g key={`${i}-${j}`}>
@@ -213,8 +372,9 @@ export const StockLoop: React.FC<Props> = (props) => {
               y2={r.y}
               stroke={p}
               strokeWidth={unit * 0.22}
-              opacity={0.45}
+              opacity={0.5}
             />
+
             <circle
               cx={q.x + (r.x - q.x) * f}
               cy={q.y + (r.y - q.y) * f}
@@ -229,97 +389,170 @@ export const StockLoop: React.FC<Props> = (props) => {
     body = svg(
       <>
         {edges}
-        {pos.map((q, i) => (
+
+        {nodes.map((q, i) => (
           <circle
             key={i}
             cx={q.x}
             cy={q.y}
-            r={unit * 0.9}
-            fill={p}
+            r={unit * (0.6 + rnd(i, 4))}
+            fill={i % 5 ? p : a}
           />
         ))}
       </>
     );
-  } else if (tpl === 'chart') {
-    const n = 8 + variant * 4;
-    const bw = W * 0.72 / n;
+  }
 
-    const bars = Array.from({ length: n }, (_, i) => {
-      const h = H * (0.12 + 0.38 * (i + 1) / n) *
-        (0.8 + 0.2 * Math.sin(t + i * 0.6));
+  // =========================================
+  // 04. FINANCIAL CHART
+  // =========================================
 
-      return { x: W * 0.14 + i * bw, h };
+  else if (tpl === 'chart') {
+    const count = 10 + variant * 2;
+    const bw = W * 0.76 / count;
+
+    const bars = Array.from({ length: count }, (_, i) => {
+      const f = (i + 1) / count;
+
+      const h = H * (
+        0.12 + 0.38 * f +
+        0.05 * rnd(i, 3)
+      ) * (
+        0.92 + 0.08 * sin(motion + i * 0.5)
+      );
+
+      return {
+        x: W * 0.12 + i * bw,
+        h,
+      };
     });
 
     body = svg(
       <>
+        <defs>
+          <linearGradient
+            id="slBar"
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+          >
+            <stop offset="0%" stopColor={a} />
+            <stop offset="35%" stopColor={p} />
+            <stop offset="100%" stopColor={p} stopOpacity="0.25" />
+          </linearGradient>
+        </defs>
+
+        {Array.from({ length: 6 }, (_, i) => (
+          <line
+            key={i}
+            x1={W * 0.1}
+            x2={W * 0.9}
+            y1={H * (0.25 + i * 0.11)}
+            y2={H * (0.25 + i * 0.11)}
+            stroke={a}
+            opacity={0.12}
+          />
+        ))}
+
         {bars.map((b, i) => (
           <rect
             key={i}
             x={b.x}
             y={H * 0.82 - b.h}
-            width={bw * 0.7}
+            width={bw * 0.68}
             height={b.h}
-            rx={unit * 0.4}
-            fill={p}
-            opacity={0.8}
+            rx={unit * 0.5}
+            fill="url(#slBar)"
           />
         ))}
 
         <polyline
           points={bars.map(b =>
-            `${b.x + bw * 0.35},${H * 0.82 - b.h - unit * 2}`
+            `${b.x + bw * 0.34},${H * 0.82 - b.h - unit * 2}`
           ).join(' ')}
           fill="none"
           stroke={a}
           strokeWidth={unit * 0.45}
-        />
-
-        <line
-          x1={W * 0.12}
-          y1={H * 0.82}
-          x2={W * 0.88}
-          y2={H * 0.82}
-          stroke={a}
-          opacity={0.5}
+          strokeLinejoin="round"
         />
       </>
     );
-  } else if (tpl === 'icon') {
-    const path = ICONS[String(props.icon || '').toLowerCase()] || ICONS.star;
-    const sc = unit * (19 + variant * 2) / 24 * (1 + 0.025 * u);
+  }
+
+  // =========================================
+  // 05. ICON / SYMBOL
+  // =========================================
+
+  else if (tpl === 'icon') {
+    const iconKey = iconName ||
+      (ICONS[requested] ? requested : 'star');
+
+    const path = ICONS[iconKey] || ICONS.star;
+
+    const sc = unit * (18 + variant * 0.7) / 24;
 
     body = svg(
       <>
-        {Array.from({ length: 4 }, (_, i) => {
-          const f = (1 + Math.sin(t + i * TAU / 4)) / 2;
+        <defs>
+          <radialGradient id="slIconGlow">
+            <stop offset="0%" stopColor={p} stopOpacity="0.45" />
+            <stop offset="100%" stopColor={p} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        <circle
+          cx={cx}
+          cy={cy}
+          r={unit * 35}
+          fill="url(#slIconGlow)"
+        />
+
+        {Array.from({ length: 5 }, (_, i) => {
+          const f = (1 + sin(motion + i * 1.2)) / 2;
 
           return (
             <circle
               key={i}
               cx={cx}
               cy={cy}
-              r={unit * (26 + f * 12 + i * 2)}
+              r={unit * (23 + i * 4 + f * 2)}
               fill="none"
-              stroke={p}
-              strokeWidth={unit * 0.4}
-              opacity={0.15 + 0.45 * (1 - f)}
+              stroke={i % 2 ? p : a}
+              strokeWidth={unit * 0.3}
+              opacity={0.2 + 0.4 * f}
             />
           );
         })}
 
-        <g transform={`translate(${cx - 12 * sc} ${cy - 12 * sc}) scale(${sc})`}>
-          <path d={path} fill={a} fillRule="evenodd" />
+        <g
+          transform={`
+            translate(${cx} ${cy})
+            scale(${sc * (1 + 0.025 * sin(t))})
+            translate(-12 -12)
+          `}
+        >
+          <path
+            d={path}
+            fill={a}
+            fillRule="evenodd"
+          />
         </g>
       </>
     );
-  } else if (tpl === 'text') {
+  }
+
+  // =========================================
+  // 06. TYPOGRAPHY
+  // =========================================
+
+  else if (tpl === 'text') {
     body = (
       <AbsoluteFill
         style={{
           justifyContent: 'center',
           alignItems: 'center',
-          padding: unit * 7,
+          padding: unit * 8,
         }}
       >
         <div
@@ -327,12 +560,223 @@ export const StockLoop: React.FC<Props> = (props) => {
             fontFamily: 'Arial, sans-serif',
             fontWeight: 700,
             fontSize: unit * Math.min(
-              9,
-              150 / Math.max(12, (props.headline || '').length)
+              10,
+              180 / Math.max(12, headline.length)
             ),
             color: a,
             textAlign: 'center',
-            transform: `scale(${1 + 0.02 * u})`,
+            transform: `scale(${1 + 0.025 * sin(t)})`,
+          }}
+        >
+          {headline}
+        </div>
+      </AbsoluteFill>
+    );
+  }
+
+  // =========================================
+  // 07. RINGS / PORTAL / HUD
+  // =========================================
+
+  else if (
+    tpl === 'rings' ||
+    tpl === 'portal' ||
+    tpl === 'hud'
+  ) {
+    const hud = tpl === 'hud';
+    const portal = tpl === 'portal';
+
+    body = svg(
+      <>
+        {Array.from({ length: 12 }, (_, i) => {
+          const r = unit * (7 + i * 3.5);
+          const rotation = progress * 360 *
+            (i % 2 ? 1 : -1) *
+            (1 + variant % 3);
+
+          return (
+            <g
+              key={i}
+              transform={`rotate(${rotation + i * 19} ${cx} ${cy})`}
+            >
+              <ellipse
+                cx={cx}
+                cy={cy}
+                rx={r}
+                ry={tpl === 'rings' ? r * 0.78 : r}
+                fill="none"
+                stroke={i % 3 ? p : a}
+                strokeWidth={unit * (hud ? 0.3 : 0.55)}
+                strokeDasharray={
+                  hud
+                    ? `${r * 0.12} ${r * 0.08}`
+                    : portal
+                    ? `${r * 2} ${r * 4}`
+                    : undefined
+                }
+                opacity={0.8 - i * 0.035}
+              />
+
+              {hud && (
+                <circle
+                  cx={cx + r}
+                  cy={cy}
+                  r={unit * 0.65}
+                  fill={a}
+                />
+              )}
+            </g>
+          );
+        })}
+      </>
+    );
+  }
+
+  // =========================================
+  // 08. CIRCUIT / DATA STREAM
+  // =========================================
+
+  else if (tpl === 'circuit' || tpl === 'datastream') {
+    const count = 20 + variant;
+
+    body = svg(
+      <>
+        {Array.from({ length: count }, (_, i) => {
+          const y = H * (i + 0.5) / count;
+          const bend = W * (0.15 + 0.5 * rnd(i, 1));
+          const dy = H * 0.045 * (i % 2 ? 1 : -1);
+
+          const path = `
+            M 0 ${y}
+            H ${bend}
+            L ${bend + W * 0.07} ${y + dy}
+            H ${W}
+          `;
+
+          const f = (
+            1 + sin(motion + i * 0.6)
+          ) / 2;
+
+          return (
+            <g key={i}>
+              <path
+                d={path}
+                fill="none"
+                stroke={p}
+                strokeWidth={unit * 0.24}
+                opacity={0.5}
+              />
+
+              <circle
+                cx={bend}
+                cy={y}
+                r={unit * 0.6}
+                fill={a}
+              />
+
+              <circle
+                cx={W * (0.04 + 0.92 * f)}
+                cy={tpl === 'circuit' ? y : y + dy}
+                r={unit * 0.65}
+                fill={a}
+                opacity={0.8}
+              />
+            </g>
+          );
+        })}
+      </>
+    );
+  }
+
+  // =========================================
+  // 09. GRID / HALFTONE
+  // =========================================
+
+  else if (tpl === 'grid' || tpl === 'halftone') {
+    const cols = 20 + variant * 2;
+    const rows = Math.max(1, Math.ceil(cols * H / W));
+
+    body = svg(
+      <>
+        {Array.from({ length: cols * rows }, (_, i) => {
+          const x = (i % cols + 0.5) * W / cols;
+          const y = (Math.floor(i / cols) + 0.5) * H / rows;
+
+          const f = (
+            1 + sin(
+              x / W * TAU * 2 +
+              y / H * TAU -
+              motion
+            )
+          ) / 2;
+
+          const r = tpl === 'halftone'
+            ? W / cols * (0.06 + 0.35 * f)
+            : unit * (0.2 + 0.55 * f);
+
+          return (
+            <circle
+              key={i}
+              cx={x}
+              cy={y}
+              r={r}
+              fill={i % 6 ? p : a}
+              opacity={0.25 + 0.65 * f}
+            />
+          );
+        })}
+      </>
+    );
+  }
+
+  // =========================================
+  // 10. GLASS / GEOMETRIC
+  // =========================================
+
+  else if (tpl === 'glass' || tpl === 'geometric') {
+    const glass = tpl === 'glass';
+
+    body = svg(
+      <>
+        <defs>
+          <linearGradient
+            id="slGlass"
+            x1="0"
+            y1="0"
+            x2="1"
+            y2="1"
+          >
+            <stop offset="0%" stopColor={a} stopOpacity="0.65" />
+            <stop offset="35%" stopColor={p} stopOpacity="0.4" />
+            <stop offset="100%" stopColor={s} stopOpacity="0.8" />
+          </linearGradient>
+        </defs>
+
+        {Array.from({ length: 18 }, (_, i) => {
+          const x = W * (0.05 + 0.9 * rnd(i, 1));
+          const y = H * (0.05 + 0.9 * rnd(i, 2)) +
+            unit * 3 * sin(t + i);
+
+          const r = unit * (3 + 8 * rnd(i, 3));
+
+          const rotation = i * 29 +
+            20 * sin(motion + i);
+
+          const sides = 3 + (i + variant) % 4;
+
+          const pts = Array.from(
+            { length: sides },
+            (_, j) => {
+              const q = j / sides * TAU - Math.PI / 2;
+              return `${r * cos(q)},${r * sin(q)}`;
+            }
+          ).join(' ');
+
+          return (
+            <g
+              key={i}
+              transform={`translate(${x} ${y}) rotate(${rotation})`}
+            >: `scale(${1 + 0.02 * u})`,
           }}
         >
           {props.headline || ''}
