@@ -733,7 +733,7 @@ export const StockLoop: React.FC<Props> = (props) => {
   // 10. GLASS / GEOMETRIC
   // =========================================
 
-  else if (tpl === 'glass' || tpl === 'geometric') {
+    } else if (tpl === 'glass' || tpl === 'geometric') {
     const glass = tpl === 'glass';
 
     body = svg(
@@ -741,10 +741,10 @@ export const StockLoop: React.FC<Props> = (props) => {
         <defs>
           <linearGradient
             id="slGlass"
-            x1="0"
-            y1="0"
-            x2="1"
-            y2="1"
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="100%"
           >
             <stop offset="0%" stopColor={a} stopOpacity="0.65" />
             <stop offset="35%" stopColor={p} stopOpacity="0.4" />
@@ -754,21 +754,25 @@ export const StockLoop: React.FC<Props> = (props) => {
 
         {Array.from({ length: 18 }, (_, i) => {
           const x = W * (0.05 + 0.9 * rnd(i, 1));
-          const y = H * (0.05 + 0.9 * rnd(i, 2)) +
-            unit * 3 * sin(t + i);
+
+          const y =
+            H * (0.05 + 0.9 * rnd(i, 2)) +
+            unit * 3 * Math.sin(t + i);
 
           const r = unit * (3 + 8 * rnd(i, 3));
 
-          const rotation = i * 29 +
-            20 * sin(motion + i);
+          const rotation =
+            i * 29 + 20 * Math.sin(t + i);
 
-          const sides = 3 + (i + variant) % 4;
+          const sides = 3 + ((i + variant) % 4);
 
           const pts = Array.from(
             { length: sides },
             (_, j) => {
-              const q = j / sides * TAU - Math.PI / 2;
-              return `${r * cos(q)},${r * sin(q)}`;
+              const q =
+                (j / sides) * TAU - Math.PI / 2;
+
+              return `${r * Math.cos(q)},${r * Math.sin(q)}`;
             }
           ).join(' ');
 
@@ -776,12 +780,30 @@ export const StockLoop: React.FC<Props> = (props) => {
             <g
               key={i}
               transform={`translate(${x} ${y}) rotate(${rotation})`}
-            >: `scale(${1 + 0.02 * u})`,
-          }}
-        >
-          {props.headline || ''}
-        </div>
-      </AbsoluteFill>
+            >
+              <polygon
+                points={pts}
+                fill={glass ? 'url(#slGlass)' : p}
+                fillOpacity={glass ? 0.7 : 0.65}
+                stroke={a}
+                strokeOpacity={0.55}
+                strokeWidth={unit * 0.25}
+              />
+
+              {glass && (
+                <polygon
+                  points={pts}
+                  fill="none"
+                  stroke={a}
+                  strokeOpacity={0.25}
+                  strokeWidth={unit * 0.5}
+                  transform="scale(0.85)"
+                />
+              )}
+            </g>
+          );
+        })}
+      </>
     );
   } else if (tpl === 'wipe') {
     const period = W / (5 + variant);
