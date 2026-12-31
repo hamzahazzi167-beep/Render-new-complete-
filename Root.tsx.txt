@@ -1,58 +1,18 @@
 import React from 'react';
 import {Composition} from 'remotion';
 import {StockLoop} from './StockLoop';
-import {Stock3D} from './Stock3D';
 
 export const RemotionRoot: React.FC = () => (
-  <>
-    {/* Existing 2D Generator */}
-    <Composition
-      id="StockLoop"
-      component={StockLoop as any}
-      width={1920}
-      height={1080}
-      fps={30}
-      durationInFrames={450}
-      defaultProps={{
-        template: 'particles',
-        icon: '',
-        headline: '',
-        primaryColor: '#1E90FF',
-        secondaryColor: '#0B0F1A',
-        accentColor: '#FFFFFF',
-        style: 'particles',
-        durationInSeconds: 15
-      }}
-      calculateMetadata={({props}: any) => ({
-        durationInFrames: Math.round(
-          Math.min(20, Math.max(
-            5, Number(props.durationInSeconds) || 15
-          )) * 30
-        ),
-      })}
-    />
-
-    {/* New 3D Generator */}
-    <Composition
-      id="Stock3D"
-      component={Stock3D}
-      width={3840}
-      height={2160}
-      fps={60}
-      durationInFrames={900}
-      defaultProps={{
-        primaryColor: '#1E90FF',
-        secondaryColor: '#0B0F1A',
-        accentColor: '#FFFFFF',
-        durationInSeconds: 15
-      }}
-      calculateMetadata={({props}: any) => ({
-        durationInFrames: Math.round(
-          Math.min(20, Math.max(
-            5, Number(props.durationInSeconds) || 15
-          )) * 60
-        ),
-      })}
-    />
-  </>
+  <Composition
+    id="StockLoop"
+    component={StockLoop as any}
+    width={1920}
+    height={1080}
+    fps={30}
+    durationInFrames={450}
+    defaultProps={{template: 'particles', icon: '', headline: '', primaryColor: '#1E90FF', secondaryColor: '#0B0F1A', accentColor: '#FFFFFF', style: 'particles', durationInSeconds: 15}}
+    calculateMetadata={({props}: any) => ({
+      durationInFrames: Math.round(Math.min(20, Math.max(5, Number(props.durationInSeconds) || 15)) * 30),
+    })}
+  />
 );
