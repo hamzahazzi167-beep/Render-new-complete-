@@ -1,76 +1,183 @@
 name: Remotion Render
+
 on:
   workflow_dispatch:
     inputs:
       jobs:
         description: "JSON array of render jobs from n8n"
         required: true
+        type: string
       resume_url:
         description: "n8n resume URL"
         required: true
+        type: string
+
 permissions:
   contents: write
+
 jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 110
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install system libraries and ffmpeg
+          cache: npm
+
+      - name: Install system libraries and FFmpeg
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg jq libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libxrandr2 libxcomposite1 libxdamage1 libxfixes3 libpango-1.0-0 libcairo2 libcups2 || true
-          sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
+          sudo apt-get install -y ffmpeg jq \
+            libnss3 libdbus-1-3 libatk1.0-0 \
+            libatk-bridge2.0-0 libgbm1 libxkbcommon0 \
+            libxrandr2 libxcomposite1 libxdamage1 \
+            libxfixes3 libpango-1.0-0 libcairo2 \
+            libcups2 libasound2t64 || true
+
           ffmpeg -version | head -n 1
+
       - name: Install dependencies
-        run: npm ci || npm install
-      - name: Render videos
+        run: |
+          npm ci || npm install
+
+      - name: Validate render jobs
         env:
           JOBS: ${{ inputs.jobs }}
         run: |
-          mkdir -p out preview
           printf '%s' "$JOBS" > jobs.json
-          count=$(jq length jobs.json)
-          for i in $(seq 0 $((count-1))); do
-            comp=$(jq -r ".[$i].compositionId" jobs.json)
-            file=$(jq -r ".[$i].fileName" jobs.json)
-            br=$(jq -r ".[$i].videoBitrate // \"45M\"" jobs.json)
-            jq ".[$i].inputProps" jobs.json > props.json
-            npx remotion render "$comp" "out/$file" \
 
-          --props=props.json \
-          --codec=h264 \
-          --video-bitrate="$br" \
-          --width=3840 \
-          --height=2160 \
-          --pixel-format=yuv420p \
-          --gl=angle \
-          --concurrency=1 \
-          || echo "FAILED $file"
-            if [ -f "out/$file" ]; then
-              ffmpeg -y -i "out/$file" -vf scale=1280:-2 -c:v libx264 -b:v 3M -pix_fmt yuv420p -an -movflags +faststart "preview/preview-$file" || echo "PREVIEW FAILED $file"
+          jq -e 'type == "array" and length > 0' jobs.json
+
+          jq -e '
+            all(.[];
+              (.fileName | type == "string" and length > 0)
+              and
+              ((.compositionId // "StockLoop") as $c |
+                ($c == "StockLoop" or $c == "Stock3D"))
+              and
+              (.inputProps | type == "object")
+            )
+          ' jobs.json
+
+      - name: Render videos
+        env:
+          JOBS: ${{ inputs.jobs }}
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          mkdir -p out preview
+
+          count=$(jq length jobs.json)
+
+          for i in $(seq 0 $((count-1))); do
+
+            echo "================================"
+            echo "Rendering job $((i+1)) of $count"
+            echo "================================"
+
+            comp=$(jq -r ".[$i].compositionId // \"StockLoop\"" jobs.json)
+
+            file=$(jq -r ".[$i].fileName" jobs.json)
+
+            br=$(jq -r ".[$i].videoBitrate // \"45M\"" jobs.json)
+
+            jq ".[$i].inputProps" jobs.json > props.json
+
+            echo "Composition: $comp"
+            echo "Output: $file"
+            echo "Bitrate: $br"
+
+            if npx remotion render "$comp" "out/$file" \
+              --props=props.json \
+              --codec=h264 \
+              --video-bitrate="$br" \
+              --width=3840 \
+              --height=2160 \
+              --pixel-format=yuv420p \
+              --gl=swangle \
+              --concurrency=1; then
+
+              echo "RENDER SUCCESS: $file"
+
+              if [ -f "out/$file" ]; then
+
+                ffmpeg -y -i "out/$file" \
+                  -vf "scale=1280:-2" \
+                  -c:v libx264 \
+                  -b:v 3M \
+                  -pix_fmt yuv420p \
+                  -an \
+                  -movflags +faststart \
+                  "preview/preview-$file" || echo "PREVIEW FAILED: $file"
+
+              fi
+
+            else
+
+              echo "RENDER FAILED: $file"
+              echo "See logs above."
+
             fi
+
           done
-          ls -la out preview
-      - name: Publish videos as release
+
+          echo "Final render results:"
+          ls -lah out preview
+
+      - name: Publish videos as GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="render-${{ github.run_id }}"
+
           if ls out/*.mp4 >/dev/null 2>&1; then
-            gh release create "$TAG" out/*.mp4 preview/*.mp4 --title "$TAG" --notes "Rendered by n8n"
+
+            gh release create "$TAG" \
+              out/*.mp4 \
+              preview/*.mp4 \
+              --title "$TAG" \
+              --notes "Rendered automatically by n8n and Remotion"
+
             BASE="https://github.com/${{ github.repository }}/releases/download/$TAG"
-            jq -n --arg base "$BASE" '{status:"success", videos: [$ARGS.positional[] | {fileName: ., url: ($base + "/" + .), previewUrl: ($base + "/preview-" + .)}]}' --args $(cd out && ls *.mp4) > result.json
+
+            jq -n \
+              --arg base "$BASE" \
+              --args $(cd out && ls *.mp4) \
+              '{
+                status: "success",
+                videos: [
+                  $ARGS.positional[] |
+                  {
+                    fileName: .,
+                    url: ($base + "/" + .),
+                    previewUrl: ($base + "/preview-" + .)
+                  }
+                ]
+              }' > result.json
+
           else
-            echo '{"status":"failed","error":"No video rendered"}' > result.json
+
+            echo '{"status":"failed","error":"No video rendered successfully"}' > result.json
+
           fi
+
       - name: Notify n8n
         if: always()
         env:
           RESUME_URL: ${{ inputs.resume_url }}
         run: |
-          [ -f result.json ] || echo '{"status":"failed","error":"GitHub Action failed before publishing, check the Actions logs"}' > result.json
-          curl -sS -X POST -H "Content-Type: application/json" --data @result.json "$RESUME_URL"
+          [ -f result.json ] || \
+            echo '{"status":"failed","error":"GitHub Actions failed before publishing. Check workflow logs."}' > result.json
+
+          curl -sS -f \
+            --retry 3 \
+            --retry-delay 5 \
+            -X POST \
+            -H "Content-Type: application/json" \
+            --data @result.json \
+            "$RESUME_URL"
